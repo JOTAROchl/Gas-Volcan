@@ -7,7 +7,7 @@ The Vitest-to-Jasmine/Karma migration is complete on branch
 
 - Source baseline: 32 Vitest tests passed, with 0 failures and 0 skips.
 - Final standalone result: complete, recorded after the cutover, with plan hash
-  `f83e28baf6523e03b0feafb896df33861a6bcde0d31e69a8c95885d5a66b6a21`.
+  `394cab5a74620ebc56316f3a2ba47eb8869b5a400a9e5d78e5fda158e775a37a`.
 - Clean `npm ci`, production build, lint, `npm test`, and Vite home probe all
   passed on Node v22.13.1; the HTTP probe returned 200.
 - Karma output assertion confirms `Executed 32 of 32`: 32 passed, 0 failed,

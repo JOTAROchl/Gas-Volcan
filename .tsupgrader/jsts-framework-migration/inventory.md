@@ -102,7 +102,7 @@ Vitest files have been removed.
 ## Final standalone result
 
 The current standalone result is complete with plan hash
-`f83e28baf6523e03b0feafb896df33861a6bcde0d31e69a8c95885d5a66b6a21`.
+`394cab5a74620ebc56316f3a2ba47eb8869b5a400a9e5d78e5fda158e775a37a`.
 `npm ci`, build, lint, the `npm test` process and the Vite home probe all pass.
 The persisted `jasmine-suite-counts` assertion verifies Karma output
 `Executed 32 of 32`, i.e. 32 passed and 0 skipped.

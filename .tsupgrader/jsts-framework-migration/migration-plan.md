@@ -48,7 +48,7 @@ gate.
 The user approved the cutover and patch 7. The source runner, Vitest-only
 configuration, setup and test files have been removed. Final standalone
 validation passes with plan hash
-`f83e28baf6523e03b0feafb896df33861a6bcde0d31e69a8c95885d5a66b6a21`;
+`394cab5a74620ebc56316f3a2ba47eb8869b5a400a9e5d78e5fda158e775a37a`;
 the dedicated output assertion confirms all 32 tests passed with no skips.
 The runtime result parser cannot extract counts from Karma output, so its
 `tests-pass` assertion falls back to the successful process exit code. The
