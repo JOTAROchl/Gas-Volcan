@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { spyOnFetch } from './karmaHelpers'
 import productosIniciales from '../pages/catalogoProductos'
 import { guardarAccessToken } from '../data/apiClient'
 import { getUsuarioActual, setUsuarioActual } from '../pages/authDemo'
@@ -34,38 +34,34 @@ describe('servicio de productos', () => {
     sessionStorage.clear()
   })
 
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
   it('carga productos de la API sin requerir autenticación', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(respuestaJson(productosIniciales))
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(respuestaJson(productosIniciales))
 
-    await expect(obtenerProductos()).resolves.toEqual(productosIniciales)
+    expect(await obtenerProductos()).toEqual(productosIniciales)
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/productos',
-      expect.objectContaining({ method: 'GET' }),
+      jasmine.objectContaining({ method: 'GET' }),
     )
-    const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers)
+    const headers = new Headers(fetchMock.calls.first().args[1]?.headers)
     expect(headers.has('Authorization')).toBe(false)
   })
 
   it('crea un producto enviando el JWT y los datos requeridos', async () => {
     const creado = { ...productoNuevo, codigo: 'GEV123' }
-    const fetchMock = vi.fn().mockResolvedValue(respuestaJson(creado, 201))
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(respuestaJson(creado, 201))
     guardarAccessToken('jwt-admin', 900)
 
-    await expect(crearProducto(productoNuevo)).resolves.toEqual(creado)
+    expect(await crearProducto(productoNuevo)).toEqual(creado)
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/productos',
-      expect.objectContaining({
+      jasmine.objectContaining({
         method: 'POST',
         body: JSON.stringify(productoNuevo),
       }),
     )
-    const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers)
+    const headers = new Headers(fetchMock.calls.first().args[1]?.headers)
     expect(headers.get('Authorization')).toBe('Bearer jwt-admin')
   })
 
@@ -75,72 +71,69 @@ describe('servicio de productos', () => {
       nombre: 'Cilindro actualizado',
     }
     const { codigo, ...datos } = actualizado
-    const fetchMock = vi.fn().mockResolvedValue(respuestaJson(actualizado))
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(respuestaJson(actualizado))
     guardarAccessToken('jwt-admin', 900)
 
-    await expect(
-      actualizarProducto(codigo, datos),
-    ).resolves.toEqual(actualizado)
+    expect(await actualizarProducto(codigo, datos)).toEqual(actualizado)
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/productos/${codigo}`,
-      expect.objectContaining({ method: 'PUT' }),
+      jasmine.objectContaining({ method: 'PUT' }),
     )
-    const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers)
+    const headers = new Headers(fetchMock.calls.first().args[1]?.headers)
     expect(headers.get('Authorization')).toBe('Bearer jwt-admin')
   })
 
   it('elimina productos con el JWT y acepta la respuesta 204 vacía', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(new Response(null, { status: 204 }))
     guardarAccessToken('jwt-admin', 900)
 
-    await expect(eliminarProducto('CL001')).resolves.toBeUndefined()
+    expect(await eliminarProducto('CL001')).toBeUndefined()
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/productos/CL001',
-      expect.objectContaining({ method: 'DELETE' }),
+      jasmine.objectContaining({ method: 'DELETE' }),
     )
-    const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers)
+    const headers = new Headers(fetchMock.calls.first().args[1]?.headers)
     expect(headers.get('Authorization')).toBe('Bearer jwt-admin')
   })
 
   it('no envía mutaciones si falta el token', async () => {
-    const fetchMock = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = spyOnFetch()
 
-    await expect(crearProducto(productoNuevo)).rejects.toThrow(
+    await expectAsync(crearProducto(productoNuevo)).toBeRejectedWithError(
       'Debes iniciar sesión para realizar esta acción.',
     )
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('muestra errores del servidor y no modifica datos locales', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(
       respuestaJson({ detail: 'No tienes permisos para modificar productos.' }, 403),
     )
-    vi.stubGlobal('fetch', fetchMock)
     guardarAccessToken('jwt-cliente', 900)
 
-    await expect(crearProducto(productoNuevo)).rejects.toThrow(
+    await expectAsync(crearProducto(productoNuevo)).toBeRejectedWithError(
       'No tienes permisos para modificar productos.',
     )
     expect(sessionStorage.getItem('gasVolcanProductos')).toBeNull()
   })
 
   it('rechaza respuestas de API que no tienen el formato de producto', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(respuestaJson([{ codigo: 'CL001' }]))
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(respuestaJson([{ codigo: 'CL001' }]))
 
-    await expect(obtenerProductos()).rejects.toThrow(
+    await expectAsync(obtenerProductos()).toBeRejectedWithError(
       'La API devolvió un producto con formato inválido.',
     )
   })
 
   it('cierra la sesión al recibir 401 en una solicitud autenticada', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(
       respuestaJson({ detail: 'Token expirado.' }, 401),
     )
-    vi.stubGlobal('fetch', fetchMock)
     guardarAccessToken('jwt-expirado', 900)
     setUsuarioActual({
       run: '111111111',
@@ -150,7 +143,7 @@ describe('servicio de productos', () => {
       rol: 'Administrador',
     })
 
-    await expect(crearProducto(productoNuevo)).rejects.toThrow(
+    await expectAsync(crearProducto(productoNuevo)).toBeRejectedWithError(
       'Tu sesión expiró o dejó de ser válida. Inicia sesión nuevamente.',
     )
     expect(sessionStorage.getItem('gasVolcanAccessToken')).toBeNull()
@@ -159,15 +152,14 @@ describe('servicio de productos', () => {
   })
 
   it('no envía solicitudes si el token ya venció', async () => {
-    const fetchMock = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = spyOnFetch()
     sessionStorage.setItem('gasVolcanAccessToken', 'jwt-expirado')
     sessionStorage.setItem(
       'gasVolcanAccessTokenExpiresAt',
       String(Date.now() - 1000),
     )
 
-    await expect(crearProducto(productoNuevo)).rejects.toThrow(
+    await expectAsync(crearProducto(productoNuevo)).toBeRejectedWithError(
       'Debes iniciar sesión para realizar esta acción.',
     )
     expect(fetchMock).not.toHaveBeenCalled()

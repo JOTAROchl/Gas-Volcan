@@ -1,6 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { afterEach, describe, expect, it } from 'vitest'
 import EnlacesNavegacion from '../components/molecules/EnlacesNavegacion'
 import { guardarSesion, type AuthResponse } from '../data/authService'
 
@@ -41,23 +40,23 @@ describe('enlace del panel administrador', () => {
 
     expect(
       screen.queryByRole('link', { name: 'Panel administrador' }),
-    ).not.toBeInTheDocument()
+    ).toBeNull()
 
-    guardarSesion(respuestaSesion('ADMINISTRADOR'))
+    act(() => guardarSesion(respuestaSesion('ADMINISTRADOR')))
     const enlaceAdmin = await screen.findByRole('link', {
       name: 'Panel administrador',
     })
     fireEvent.click(enlaceAdmin)
-    expect(await screen.findByText('Panel de gestión')).toBeInTheDocument()
+    expect(await screen.findByText('Panel de gestión')).not.toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
     await waitFor(() => {
       expect(
         screen.queryByRole('link', { name: 'Panel administrador' }),
-      ).not.toBeInTheDocument()
+      ).toBeNull()
     })
-    expect(await screen.findByText('Portada del sitio')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Acceso' })).toBeInTheDocument()
+    expect(await screen.findByText('Portada del sitio')).not.toBeNull()
+    expect(screen.getByRole('link', { name: 'Acceso' })).not.toBeNull()
   })
 
   it('no muestra el enlace del panel a una cuenta cliente', async () => {
@@ -67,16 +66,16 @@ describe('enlace del panel administrador', () => {
       </MemoryRouter>,
     )
 
-    guardarSesion(respuestaSesion('CLIENTE'))
+    act(() => guardarSesion(respuestaSesion('CLIENTE')))
 
     await waitFor(() => {
       expect(
         screen.queryByRole('link', { name: 'Panel administrador' }),
-      ).not.toBeInTheDocument()
+      ).toBeNull()
     })
     expect(
       screen.getByRole('button', { name: 'Cerrar sesión' }),
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Acceso' })).not.toBeInTheDocument()
+    ).not.toBeNull()
+    expect(screen.queryByRole('link', { name: 'Acceso' })).toBeNull()
   })
 })

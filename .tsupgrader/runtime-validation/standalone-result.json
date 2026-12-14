@@ -1,0 +1,238 @@
+{
+  "planHash": "394cab5a74620ebc56316f3a2ba47eb8869b5a400a9e5d78e5fda158e775a37a",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-14T23:33:34.8432555Z",
+  "retryCount": 5,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 25099,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E gas_el_volcan_vite@0.0.0 build\r\n\u003E tsc -b \u0026\u0026 vite build\r\n\r\n\u001B[36mvite v8.3.5 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u2713 51 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\ndist/index.html                   0.48 kB \u2502 gzip:   0.31 kB\r\ndist/assets/index-Da2HG6oj.css  240.08 kB \u2502 gzip:  33.51 kB\r\ndist/assets/index-DEO6zjqb.js   395.26 kB \u2502 gzip: 120.13 kB\r\n\r\n\u001B[32m\u2713 built in 1.03s\u001B[39m\r\n",
+        "durationMs": 11622
+      },
+      {
+        "name": "lint-passes",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E gas_el_volcan_vite@0.0.0 lint\r\n\u003E eslint .\r\n\r\n",
+        "durationMs": 9981
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E gas_el_volcan_vite@0.0.0 test\r\n\u003E karma start karma.conf.cjs --single-run\r\n\r\n\u001B[32m14 12 2026 20:33:24.832:INFO [esbuild]: \u001B[39mCompiling to C:\\Users\\JOSUEU~1\\AppData\\Local\\Temp\\dcbc4305f27edc07748842fb1c6d481e-bundle.js...\r\n\u001B[32m14 12 2026 20:33:25.341:INFO [esbuild]: \u001B[39mCompiling done (510ms)\r\n\u001B[32m14 12 2026 20:33:25.344:INFO [karma-server]: \u001B[39mKarma v6.4.4 server started at http://localhost:9876/\r\n\u001B[32m14 12 2026 20:33:25.345:INFO [launcher]: \u001B[39mLaunching browsers ChromeHeadless with concurrency unlimited\r\n\u001B[32m14 12 2026 20:33:25.355:INFO [launcher]: \u001B[39mStarting browser ChromeHeadless\r\n\u001B[32m14 12 2026 20:33:26.465:INFO [Chrome Headless 158.0.0.0 (Windows 10)]: \u001B[39mConnected on socket YLz2AWvyguCNK9sFAAAA with id 19874577\r\n(node:23648) [DEP0060] DeprecationWarning: The \u0060util._extend\u0060 API is deprecated. Please use Object.assign() instead.\r\n(Use \u0060node --trace-deprecation ...\u0060 to show where the warning was created)\r\n................................\r\nChrome Headless 158.0.0.0 (Windows 10): Executed 32 of 32 SUCCESS (0.538 secs / 0.516 secs)\r\n",
+        "durationMs": 5344,
+        "testResults": {
+          "testFramework": "jasmine",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      },
+      {
+        "name": "jasmine-suite-counts",
+        "kind": "process",
+        "verificationMethod": "output-contains",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E gas_el_volcan_vite@0.0.0 test\r\n\u003E karma start karma.conf.cjs --single-run\r\n\r\n\u001B[32m14 12 2026 20:33:30.158:INFO [esbuild]: \u001B[39mCompiling to C:\\Users\\JOSUEU~1\\AppData\\Local\\Temp\\cfac681b342816fa691a61e091727611-bundle.js...\r\n\u001B[32m14 12 2026 20:33:30.561:INFO [esbuild]: \u001B[39mCompiling done (404ms)\r\n\u001B[32m14 12 2026 20:33:30.564:INFO [karma-server]: \u001B[39mKarma v6.4.4 server started at http://localhost:9876/\r\n\u001B[32m14 12 2026 20:33:30.564:INFO [launcher]: \u001B[39mLaunching browsers ChromeHeadless with concurrency unlimited\r\n\u001B[32m14 12 2026 20:33:30.576:INFO [launcher]: \u001B[39mStarting browser ChromeHeadless\r\n\u001B[32m14 12 2026 20:33:31.692:INFO [Chrome Headless 158.0.0.0 (Windows 10)]: \u001B[39mConnected on socket HxexelWzcHcGN4sPAAAA with id 88533866\r\n(node:29208) [DEP0060] DeprecationWarning: The \u0060util._extend\u0060 API is deprecated. Please use Object.assign() instead.\r\n(Use \u0060node --trace-deprecation ...\u0060 to show where the warning was created)\r\n................................\r\nChrome Headless 158.0.0.0 (Windows 10): Executed 32 of 32 SUCCESS (0.551 secs / 0.525 secs)\r\n",
+        "durationMs": 5293
+      },
+      {
+        "name": "dev-server-home",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022es\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/png\u0022 href=\u0022/images/logoGEV.png\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Ctitle\u003EGas El Volc\u00E1n\u003C/title\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E gas_el_volcan_vite@0.0.0 dev\r\n\u003E vite --host 127.0.0.1 --port 5173\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v8.3.5\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m556\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m5173\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 2122
+      }
+    ],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "ci"
+        ],
+        "cwd": "C:\\Users\\josue urzua\\Desktop\\carpeta jota\\appmovil3\\gas_el_volcan_vite\\gas-volcan-trabajo",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v22.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.2",
+        "cleanup": {
+          "RootProcessId": 33064,
+          "Completed": true,
+          "ProcessesObserved": 9,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "production-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\josue urzua\\Desktop\\carpeta jota\\appmovil3\\gas_el_volcan_vite\\gas-volcan-trabajo",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v22.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.2",
+        "cleanup": {
+          "RootProcessId": 26132,
+          "Completed": true,
+          "ProcessesObserved": 11,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "lint-passes",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "lint"
+        ],
+        "cwd": "C:\\Users\\josue urzua\\Desktop\\carpeta jota\\appmovil3\\gas_el_volcan_vite\\gas-volcan-trabajo",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v22.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.2",
+        "cleanup": {
+          "RootProcessId": 33568,
+          "Completed": true,
+          "ProcessesObserved": 6,
+          "ProcessesTerminated": 0,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\josue urzua\\Desktop\\carpeta jota\\appmovil3\\gas_el_volcan_vite\\gas-volcan-trabajo",
+        "env": {
+          "NO_COLOR": "1",
+          "FORCE_COLOR": "0"
+        },
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v22.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.2",
+        "cleanup": {
+          "RootProcessId": 30732,
+          "Completed": true,
+          "ProcessesObserved": 19,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "jasmine-suite-counts",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\josue urzua\\Desktop\\carpeta jota\\appmovil3\\gas_el_volcan_vite\\gas-volcan-trabajo",
+        "env": {
+          "NO_COLOR": "1",
+          "FORCE_COLOR": "0"
+        },
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v22.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.2",
+        "cleanup": {
+          "RootProcessId": 29196,
+          "Completed": true,
+          "ProcessesObserved": 19,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "dev-server-home",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "5173"
+        ],
+        "cwd": "C:\\Users\\josue urzua\\Desktop\\carpeta jota\\appmovil3\\gas_el_volcan_vite\\gas-volcan-trabajo",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v22.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.2",
+        "cleanup": {
+          "RootProcessId": 33340,
+          "Completed": true,
+          "ProcessesObserved": 10,
+          "ProcessesTerminated": 5,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}

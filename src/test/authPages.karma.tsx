@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
 import LoginPagina from '../pages/LoginPagina'
 import RegistroPagina from '../pages/RegistroPagina'
+import { spyOnFetch } from './karmaHelpers'
 
-function UbicacionActual() {
+export function UbicacionActual() {
   const location = useLocation()
   return <output>{location.pathname}</output>
 }
@@ -32,14 +32,13 @@ function respuestaAuth(rol: 'CLIENTE' | 'ADMINISTRADOR' = 'CLIENTE') {
 }
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   sessionStorage.clear()
 })
 
 describe('formularios de autenticación conectados a la API', () => {
   it('envía el registro a la API y muestra confirmación', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(respuestaAuth())
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(respuestaAuth())
 
     render(
       <MemoryRouter>
@@ -73,10 +72,10 @@ describe('formularios de autenticación conectados a la API', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Registrar usuario' }))
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce())
+    await waitFor(() => expect(fetchMock.calls.count()).toBe(1))
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/auth/registro',
-      expect.objectContaining({
+      jasmine.objectContaining({
         method: 'POST',
         body: JSON.stringify({
           run: '123456785',
@@ -94,12 +93,12 @@ describe('formularios de autenticación conectados a la API', () => {
       await screen.findByText(
         'Cuenta creada correctamente. Ya puedes iniciar sesión.',
       ),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
   })
 
   it('inicia sesión, guarda el token y dirige al usuario al inicio', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(respuestaAuth())
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(respuestaAuth())
 
     render(
       <MemoryRouter initialEntries={['/login']}>
@@ -126,10 +125,10 @@ describe('formularios de autenticación conectados a la API', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
 
-    await waitFor(() => expect(screen.getByText('/')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('/')).not.toBeNull())
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/auth/login',
-      expect.objectContaining({
+      jasmine.objectContaining({
         method: 'POST',
         body: JSON.stringify({
           email: 'camila@ejemplo.cl',
@@ -140,14 +139,17 @@ describe('formularios de autenticación conectados a la API', () => {
     expect(sessionStorage.getItem('gasVolcanAccessToken')).toBe('jwt-de-prueba')
     expect(
       JSON.parse(sessionStorage.getItem('gasVolcanCurrentUser') ?? '{}'),
-    ).toMatchObject({
-      email: 'camila@ejemplo.cl',
-      rol: 'Cliente',
-    })
+    ).toEqual(
+      jasmine.objectContaining({
+        email: 'camila@ejemplo.cl',
+        rol: 'Cliente',
+      }),
+    )
   })
 
   it('muestra el detalle de conflicto devuelto por la API', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(
       new Response(
         JSON.stringify({
           detail: 'El correo ya está registrado.',
@@ -156,8 +158,6 @@ describe('formularios de autenticación conectados a la API', () => {
         { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
       ),
     )
-    vi.stubGlobal('fetch', fetchMock)
-
     render(
       <MemoryRouter>
         <RegistroPagina />
@@ -192,7 +192,7 @@ describe('formularios de autenticación conectados a la API', () => {
 
     expect(
       await screen.findByText('El correo ya está registrado.'),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
     expect(sessionStorage.getItem('gasVolcanAccessToken')).toBeNull()
   })
 })

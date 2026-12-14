@@ -56,9 +56,13 @@ separado en el backend.
 
 ```powershell
 npm test
+npm run test:watch
 npm run lint
 npm run build
 ```
+
+Las pruebas unitarias usan Jasmine y Karma en Chrome Headless; se requiere
+tener Chrome instalado para ejecutarlas.
 
 ## Documentación
 

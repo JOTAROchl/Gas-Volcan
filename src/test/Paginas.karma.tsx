@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
 import { guardarAccessToken } from '../data/apiClient'
 import Contacto from '../pages/Contacto'
 import DetalleProductos from '../pages/DetalleProductos'
@@ -10,9 +9,9 @@ import Novedades from '../pages/Novedades'
 import Productos from '../pages/Productos'
 import Seleccion from '../pages/Seleccion'
 import { setUsuarioActual } from '../pages/authDemo'
+import { spyOnFetch } from './karmaHelpers'
 
 afterEach(() => {
-  vi.unstubAllGlobals()
   sessionStorage.clear()
 })
 
@@ -28,15 +27,15 @@ describe('Páginas del catálogo y contacto', () => {
       screen.getByRole('heading', {
         name: 'Creamos un comercial para presentar Gas El Volcán',
       }),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
     expect(
       screen.getByRole('img', {
         name: 'Comercial de Gas El Volcán en una cocina familiar',
-      }),
-    ).toHaveAttribute('src', '/images/previewComercialGEV.jpg')
+      }).getAttribute('src'),
+    ).toBe('/images/previewComercialGEV.jpg')
     expect(
-      screen.getAllByRole('link', { name: /Leer más/ })[3],
-    ).toHaveAttribute('href', '/novedades/4')
+      screen.getAllByRole('link', { name: /Leer más/ })[3].getAttribute('href'),
+    ).toBe('/novedades/4')
   })
 
   it('muestra el motivo del comercial y permite reproducir el video', () => {
@@ -51,18 +50,14 @@ describe('Páginas del catálogo y contacto', () => {
     const video = screen.getByLabelText(
       'Comercial: Creamos un comercial para presentar Gas El Volcán',
     )
-    expect(video).toHaveAttribute('controls')
-    expect(video).toHaveAttribute(
-      'poster',
-      '/images/previewComercialGEV.jpg',
-    )
-    expect(video.querySelector('source')).toHaveAttribute(
-      'src',
+    expect(video.hasAttribute('controls')).toBe(true)
+    expect(video.getAttribute('poster')).toBe('/images/previewComercialGEV.jpg')
+    expect(video.querySelector('source')?.getAttribute('src')).toBe(
       '/video/comercial%20gas%20el%20volc%C3%A1n.mp4',
     )
     expect(
       screen.getByText(/Creamos este comercial para presentar Gas El Volcán/),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
   })
 
   it('filtra las tarjetas del catálogo por búsqueda', () => {
@@ -78,19 +73,19 @@ describe('Páginas del catálogo y contacto', () => {
 
     expect(
       screen.getByRole('heading', { name: 'Cilindro GLP 11 kg' }),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Buscar' }))
 
     expect(
       screen.getByRole('heading', { name: 'Cilindro GLP 5 kg' }),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
     expect(screen.queryByRole('heading', { name: 'Cilindro GLP 11 kg' })).toBeNull()
-    expect(screen.getByText('1 producto encontrado')).toBeInTheDocument()
+    expect(screen.getByText('1 producto encontrado')).not.toBeNull()
   })
 
   it('agrega el producto correcto a la selección desde su detalle', () => {
-    const agregarProducto = vi.fn()
+    const agregarProducto = jasmine.createSpy('agregarProducto')
     const producto = productosIniciales[0]
 
     render(
@@ -113,11 +108,11 @@ describe('Páginas del catálogo y contacto', () => {
       screen.getByRole('button', { name: 'Agregar a mi selección' }),
     )
 
-    expect(agregarProducto).toHaveBeenCalledOnce()
+    expect(agregarProducto.calls.count()).toBe(1)
     expect(agregarProducto).toHaveBeenCalledWith(producto)
     expect(
       screen.getByText('Producto agregado a tu selección.'),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
   })
 
   it('muestra un error específico si el nombre de contacto es demasiado corto', () => {
@@ -140,14 +135,15 @@ describe('Páginas del catálogo y contacto', () => {
 
     expect(
       screen.getByText('El nombre debe tener entre 3 y 100 caracteres.'),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
     expect(
       screen.queryByText(/Tu consulta fue enviada correctamente/),
     ).toBeNull()
   })
 
   it('envía una consulta válida a la API de contacto', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(
       new Response(
         JSON.stringify({
           id: 8,
@@ -160,8 +156,6 @@ describe('Páginas del catálogo y contacto', () => {
         { status: 201, headers: { 'Content-Type': 'application/json' } },
       ),
     )
-    vi.stubGlobal('fetch', fetchMock)
-
     render(
       <MemoryRouter>
         <Contacto />
@@ -186,10 +180,10 @@ describe('Páginas del catálogo y contacto', () => {
       await screen.findByText(
         'Tu consulta fue enviada correctamente. Nuestro equipo te responderá.',
       ),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/contactos',
-      expect.objectContaining({
+      jasmine.objectContaining({
         method: 'POST',
         body: JSON.stringify({
           nombre: 'Camila Soto',
@@ -202,15 +196,15 @@ describe('Páginas del catálogo y contacto', () => {
   })
 
   it('guarda los productos en la selección autenticada del backend', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(
+    const fetchMock = spyOnFetch()
+    fetchMock.and.returnValues(
+      Promise.resolve(
         new Response(JSON.stringify([]), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
         }),
-      )
-      .mockResolvedValueOnce(
+      ),
+      Promise.resolve(
         new Response(
           JSON.stringify({
             codigoProducto: 'CL001',
@@ -223,9 +217,9 @@ describe('Páginas del catálogo y contacto', () => {
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         ),
-      )
-    const limpiarSeleccion = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
+      ),
+    )
+    const limpiarSeleccion = jasmine.createSpy('limpiarSeleccion')
     guardarAccessToken('jwt-cliente', 900)
     setUsuarioActual({
       run: '123456785',
@@ -240,7 +234,7 @@ describe('Páginas del catálogo y contacto', () => {
       <MemoryRouter>
         <Seleccion
           seleccion={[productosIniciales[0]]}
-          quitarProducto={vi.fn()}
+          quitarProducto={jasmine.createSpy('quitarProducto')}
           limpiarSeleccion={limpiarSeleccion}
         />
       </MemoryRouter>,
@@ -254,17 +248,15 @@ describe('Páginas del catálogo y contacto', () => {
       await screen.findByText(
         'Selección guardada en tu cuenta. Se agregó 1 producto nuevo.',
       ),
-    ).toBeInTheDocument()
-    expect(limpiarSeleccion).toHaveBeenCalledOnce()
-    expect(fetchMock).toHaveBeenNthCalledWith(
-      1,
-      '/api/seleccion',
-      expect.objectContaining({ method: 'GET' }),
+    ).not.toBeNull()
+    expect(limpiarSeleccion.calls.count()).toBe(1)
+    expect(fetchMock.calls.argsFor(0)[0]).toBe('/api/seleccion')
+    expect(fetchMock.calls.argsFor(0)[1]).toEqual(
+      jasmine.objectContaining({ method: 'GET' }),
     )
-    expect(fetchMock).toHaveBeenNthCalledWith(
-      2,
-      '/api/seleccion',
-      expect.objectContaining({
+    expect(fetchMock.calls.argsFor(1)[0]).toBe('/api/seleccion')
+    expect(fetchMock.calls.argsFor(1)[1]).toEqual(
+      jasmine.objectContaining({
         method: 'POST',
         body: JSON.stringify({
           codigoProducto: 'CL001',
@@ -273,12 +265,13 @@ describe('Páginas del catálogo y contacto', () => {
       }),
     )
     expect(
-      new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get('Authorization'),
+      new Headers(fetchMock.calls.first().args[1]?.headers).get('Authorization'),
     ).toBe('Bearer jwt-cliente')
   })
 
   it('no vuelve a agregar productos que ya están en la selección del backend', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(
       new Response(
         JSON.stringify([
           {
@@ -289,8 +282,7 @@ describe('Páginas del catálogo y contacto', () => {
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       ),
     )
-    const limpiarSeleccion = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
+    const limpiarSeleccion = jasmine.createSpy('limpiarSeleccion')
     guardarAccessToken('jwt-cliente', 900)
     setUsuarioActual({
       run: '123456785',
@@ -305,7 +297,7 @@ describe('Páginas del catálogo y contacto', () => {
       <MemoryRouter>
         <Seleccion
           seleccion={[productosIniciales[0]]}
-          quitarProducto={vi.fn()}
+          quitarProducto={jasmine.createSpy('quitarProducto')}
           limpiarSeleccion={limpiarSeleccion}
         />
       </MemoryRouter>,
@@ -319,21 +311,21 @@ describe('Páginas del catálogo y contacto', () => {
       await screen.findByText(
         'Los productos seleccionados ya estaban guardados en tu cuenta.',
       ),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(limpiarSeleccion).toHaveBeenCalledOnce()
+    expect(limpiarSeleccion.calls.count()).toBe(1)
   })
 
   it('explica cómo corregir una selección con un producto que ya no existe', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(
+    const fetchMock = spyOnFetch()
+    fetchMock.and.returnValues(
+      Promise.resolve(
         new Response(JSON.stringify([]), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
         }),
-      )
-      .mockResolvedValueOnce(
+      ),
+      Promise.resolve(
         new Response(
           JSON.stringify({
             detail: 'No se encontró el producto CL001.',
@@ -345,8 +337,8 @@ describe('Páginas del catálogo y contacto', () => {
             headers: { 'Content-Type': 'application/problem+json' },
           },
         ),
-      )
-    vi.stubGlobal('fetch', fetchMock)
+      ),
+    )
     guardarAccessToken('jwt-cliente', 900)
     setUsuarioActual({
       run: '123456785',
@@ -356,13 +348,13 @@ describe('Páginas del catálogo y contacto', () => {
       rol: 'Cliente',
       direccion: 'Av. Central 123',
     })
-    const limpiarSeleccion = vi.fn()
+    const limpiarSeleccion = jasmine.createSpy('limpiarSeleccion')
 
     render(
       <MemoryRouter>
         <Seleccion
           seleccion={[productosIniciales[0]]}
-          quitarProducto={vi.fn()}
+          quitarProducto={jasmine.createSpy('quitarProducto')}
           limpiarSeleccion={limpiarSeleccion}
         />
       </MemoryRouter>,
@@ -376,12 +368,13 @@ describe('Páginas del catálogo y contacto', () => {
       await screen.findByText(
         'El producto CL001 ya no está disponible en el catálogo. Quítalo de tu selección y agrégalo nuevamente desde el catálogo.',
       ),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
     expect(limpiarSeleccion).not.toHaveBeenCalled()
   })
 
   it('registra una solicitud con cantidades, dirección y preferencia de pago', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(
       new Response(
         JSON.stringify({
           id: 21,
@@ -405,8 +398,7 @@ describe('Páginas del catálogo y contacto', () => {
         { status: 201, headers: { 'Content-Type': 'application/json' } },
       ),
     )
-    const limpiarSeleccion = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
+    const limpiarSeleccion = jasmine.createSpy('limpiarSeleccion')
     guardarAccessToken('jwt-cliente', 900)
     setUsuarioActual({
       run: '123456785',
@@ -421,7 +413,7 @@ describe('Páginas del catálogo y contacto', () => {
       <MemoryRouter>
         <Seleccion
           seleccion={[productosIniciales[0]]}
-          quitarProducto={vi.fn()}
+          quitarProducto={jasmine.createSpy('quitarProducto')}
           limpiarSeleccion={limpiarSeleccion}
         />
       </MemoryRouter>,
@@ -437,15 +429,15 @@ describe('Páginas del catálogo y contacto', () => {
       screen.getByRole('button', { name: 'Solicitar pedido' }).closest('form')!,
     )
 
-    expect(await screen.findByText(/Número de solicitud:/)).toBeInTheDocument()
-    expect(screen.getByText('#21')).toBeInTheDocument()
-    expect(screen.getByText('Estado:')).toBeInTheDocument()
-    expect(screen.getByText('PENDIENTE')).toBeInTheDocument()
-    expect(screen.getByText(/No se realizó ningún cobro en línea/)).toBeInTheDocument()
-    expect(limpiarSeleccion).toHaveBeenCalledOnce()
+    expect(await screen.findByText(/Número de solicitud:/)).not.toBeNull()
+    expect(screen.getByText('#21')).not.toBeNull()
+    expect(screen.getByText('Estado:')).not.toBeNull()
+    expect(screen.getByText('PENDIENTE')).not.toBeNull()
+    expect(screen.getByText(/No se realizó ningún cobro en línea/)).not.toBeNull()
+    expect(limpiarSeleccion.calls.count()).toBe(1)
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/selecciones',
-      expect.objectContaining({
+      jasmine.objectContaining({
         method: 'POST',
         body: JSON.stringify({
           metodoPago: 'TRANSFERENCIA',
@@ -455,12 +447,13 @@ describe('Páginas del catálogo y contacto', () => {
       }),
     )
     expect(
-      new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get('Authorization'),
+      new Headers(fetchMock.calls.first().args[1]?.headers).get('Authorization'),
     ).toBe('Bearer jwt-cliente')
   })
 
   it('mantiene la selección cuando el backend rechaza la solicitud', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
+    const fetchMock = spyOnFetch()
+    fetchMock.and.resolveTo(
       new Response(
         JSON.stringify({
           detail: 'La cantidad seleccionada supera el stock disponible.',
@@ -471,8 +464,7 @@ describe('Páginas del catálogo y contacto', () => {
         },
       ),
     )
-    const limpiarSeleccion = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
+    const limpiarSeleccion = jasmine.createSpy('limpiarSeleccion')
     guardarAccessToken('jwt-cliente', 900)
     setUsuarioActual({
       run: '123456785',
@@ -487,7 +479,7 @@ describe('Páginas del catálogo y contacto', () => {
       <MemoryRouter>
         <Seleccion
           seleccion={[productosIniciales[0]]}
-          quitarProducto={vi.fn()}
+          quitarProducto={jasmine.createSpy('quitarProducto')}
           limpiarSeleccion={limpiarSeleccion}
         />
       </MemoryRouter>,
@@ -504,8 +496,8 @@ describe('Páginas del catálogo y contacto', () => {
       await screen.findByText(
         'La cantidad seleccionada supera el stock disponible.',
       ),
-    ).toBeInTheDocument()
+    ).not.toBeNull()
     expect(limpiarSeleccion).not.toHaveBeenCalled()
-    expect(screen.getByText('Cilindro GLP 5 kg')).toBeInTheDocument()
+    expect(screen.getByText('Cilindro GLP 5 kg')).not.toBeNull()
   })
 })
