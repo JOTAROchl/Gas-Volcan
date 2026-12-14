@@ -25,11 +25,10 @@ con la evaluación.
 El sistema presenta el catálogo de productos de Gas El Volcán, permite a los
 visitantes consultar productos y mantener una selección local, permite crear
 cuentas de cliente e iniciar sesión, y entrega a los administradores
-autorizados herramientas para gestionar productos.
-
-La selección y los formularios de reserva y contacto son informativos y
-demostrativos. No crean pedidos, no procesan pagos y no envían ni guardan
-solicitudes en el servidor.
+autorizados herramientas para gestionar productos. Las consultas de contacto
+y las selecciones de cuenta se persisten mediante los servicios del backend.
+Un cliente autenticado también puede registrar una solicitud de pedido con
+dirección y preferencia de pago. La API no procesa pagos ni confirma despacho.
 
 ### 1.3 Fuentes consideradas
 
@@ -51,24 +50,23 @@ Volcán, no a entidades de Pokémon.
 
 - **Método de descubrimiento:** contraste de la rúbrica completa y las fuentes
   anteriores con las pantallas y comportamiento actuales del sistema.
-- **Requisitos identificados:** 24 requisitos, numerados desde REQ-001 hasta
-  REQ-024.
-- **Requisitos en alcance:** 24.
-- **Fuera de alcance explícito:** pagos, creación de pedidos reales, reserva
-  persistida en el servidor, envío de mensajes de contacto y autoprovisión
-  pública de administradores.
+- **Requisitos identificados:** 27 requisitos, numerados desde REQ-001 hasta
+  REQ-027.
+- **Requisitos en alcance:** 27.
+- **Fuera de alcance explícito:** procesamiento de pagos, confirmación de
+  despacho y autoprovisión pública de administradores.
 
 ### 2.1 Supuestos y decisiones pendientes
 
 - El registro público siempre crea una cuenta de cliente. La asignación del
   rol de administrador es una tarea controlada de administración de la base
   de datos.
-- El precio de la selección es referencial; la disponibilidad y el valor final
-  deben confirmarse con el equipo de atención.
-- Las solicitudes de reserva y los mensajes de contacto son demostrativos y no
-  se guardan en el servidor. Esta decisión se basa en las pantallas actuales y
-  en que los criterios visibles de la rúbrica se centran en productos,
-  autenticación y permisos.
+- La selección permanece en el navegador y puede guardarse en la cuenta de un
+  cliente autenticado. También puede enviarse como solicitud de pedido. La API
+  registra la solicitud y su estado, pero no procesa el pago ni confirma el
+  despacho.
+- Los mensajes de contacto se guardan en el backend para que el equipo pueda
+  responder.
 - El formulario ofrece actualmente un conjunto acotado de regiones y comunas
   chilenas. La cobertura geográfica completa no está definida en las fuentes
   visibles.
@@ -149,37 +147,39 @@ temporal, actualizarlo, comprobar los cambios y eliminarlo.
 4. **Dado** un visitante o cliente sin rol administrador, **cuando** intenta
    modificar productos, **entonces** el backend rechaza la operación.
 
-### Historia 4 — Mantener una selección referencial (Prioridad P2)
+### Historia 4 — Mantener una selección de productos (Prioridad P2)
 
 Como visitante o cliente, quiero agregar y quitar productos de mi selección
-para revisar una solicitud referencial antes de contactar al equipo.
+para revisarlos y guardar la lista en mi cuenta.
 
 **Prueba independiente:** Agregar un producto, recargar la página, quitarlo y
-comprobar el total referencial.
+comprobar el total estimado; después, iniciar sesión y guardar los productos
+en la selección de la cuenta.
 
 **Escenarios de aceptación:**
 
 1. **Dado** un producto del catálogo, **cuando** se agrega a la selección,
    **entonces** aparece una sola vez en la lista.
 2. **Dada** una selección con productos, **cuando** se quita un producto,
-   **entonces** desaparece y se recalcula el total referencial.
-3. **Dada** una solicitud de reserva válida, **cuando** se envía, **entonces**
-   se informa que es simulada y que no se creó un pedido real.
+   **entonces** desaparece y se recalcula el total estimado.
+3. **Dada** una selección y un cliente autenticado, **cuando** la guarda,
+   **entonces** los productos que aún no están en su cuenta se agregan mediante
+   la API y se confirma el resultado.
 
-### Historia 5 — Enviar una consulta de contacto demostrativa (Prioridad P3)
+### Historia 5 — Enviar una consulta de contacto (Prioridad P3)
 
 Como visitante, quiero completar el formulario de contacto para revisar la
 validación de los datos y conocer los canales de atención.
 
 **Prueba independiente:** Completar el formulario con datos válidos y comprobar
-el mensaje informativo; probar también datos inválidos.
+la confirmación de la API; probar también datos inválidos.
 
 **Escenarios de aceptación:**
 
 1. **Dado** un formulario incompleto o inválido, **cuando** se intenta enviar,
    **entonces** se informa qué datos deben corregirse.
-2. **Dado** un formulario válido, **cuando** se envía, **entonces** la interfaz
-   aclara que no se transmitió la consulta a un servidor.
+2. **Dado** un formulario válido, **cuando** se envía, **entonces** la consulta
+   se registra en el backend y la interfaz confirma su recepción.
 
 ### Casos límite
 
@@ -209,11 +209,12 @@ el mensaje informativo; probar también datos inválidos.
 - **REQ-005:** El usuario debe poder agregar productos a Mi selección sin
   duplicar un mismo código.
 - **REQ-006:** El usuario debe poder quitar productos de la selección y ver un
-  total referencial basado en el precio residencial.
-- **REQ-007:** La solicitud de reserva debe validar nombre, teléfono y
-  dirección, e indicar claramente que no genera ni transmite un pedido real.
-- **REQ-008:** El formulario de contacto debe validar sus campos e indicar que
-  el mensaje no se envía a un servidor.
+  total estimado basado en el precio residencial.
+- **REQ-007:** El cliente autenticado debe poder guardar los productos de su
+  selección en la selección persistida de su cuenta, sin duplicar códigos que
+  ya estén guardados.
+- **REQ-008:** El formulario de contacto debe validar sus campos, registrar la
+  consulta mediante la API y confirmar su recepción.
 - **REQ-009:** El registro debe validar RUN, nombre, apellidos, correo,
   contraseña, región, comuna y dirección.
 - **REQ-010:** El sistema debe rechazar RUN o correos duplicados y asignar el
@@ -240,6 +241,17 @@ el mensaje informativo; probar también datos inválidos.
 - **REQ-018:** Una instalación nueva debe contar con el catálogo inicial de
   productos provisto por la migración de datos, sin duplicar códigos ya
   existentes.
+- **REQ-025:** Un cliente autenticado debe poder registrar una solicitud con
+  dirección de entrega, preferencia de pago, productos y cantidades mediante
+  `POST /api/selecciones`. El backend valida los productos y el stock
+  disponible.
+- **REQ-026:** Tras registrar una solicitud, la interfaz debe mostrar su
+  identificador, estado y total informados por la API; si la API la rechaza,
+  debe conservar la selección para que el cliente pueda corregirla o reintentar.
+  La interfaz no debe afirmar que el pago o despacho fueron completados.
+- **REQ-027:** La sección de novedades debe incluir al menos un contenido
+  audiovisual institucional embebido en su página de detalle, reproducible
+  desde el sitio y acompañado de una imagen de vista previa.
 
 ### 5.2 Requisitos de calidad y restricciones
 
@@ -264,16 +276,20 @@ el mensaje informativo; probar también datos inválidos.
 
 | Interfaz | Operaciones |
 |---|---|
-| Autenticación | `POST /api/auth/registro`, `POST /api/auth/login` |
+| Autenticación | `POST /api/auth/registro`, `POST /api/auth/login`, `POST /api/auth/refresh` |
 | Consulta de productos | `GET /api/productos`, `GET /api/productos/{codigo}` |
 | Administración de productos | `POST /api/productos`, `PUT /api/productos/{codigo}`, `DELETE /api/productos/{codigo}`; requieren JWT de Administrador |
+| Contacto | `POST /api/contactos` |
+| Selección de la cuenta | `GET /api/seleccion`, `POST /api/seleccion`, `DELETE /api/seleccion/{codigoProducto}`; requiere JWT |
+| Solicitudes de pedido | `GET /api/selecciones`, `POST /api/selecciones`; requiere JWT |
 | Documentación de API | Swagger UI en `/swagger-ui/index.html`; especificación OpenAPI en `/v3/api-docs` |
 
 ## 6. Entidades principales
 
-La base de datos persiste `Producto` y `Usuario`. No existe una relación
-persistente entre ellos. Mi selección, reserva y contacto no son entidades
-persistidas en la base de datos en la versión actual.
+La base de datos persiste `Producto`, `Usuario`, `Contacto`, los elementos de
+selección asociados a una cuenta y las solicitudes registradas por clientes.
+La selección de navegación permanece local en el navegador hasta que el
+cliente la guarda o la envía como solicitud.
 
 ```mermaid
 erDiagram
@@ -301,6 +317,34 @@ erDiagram
         string comuna
         string direccion
     }
+
+    CONTACTO {
+        bigint id PK
+        string nombre
+        string email
+        string telefono
+        string mensaje
+    }
+
+    SELECCION_ITEM {
+        bigint id PK
+        bigint usuario_id FK
+        string producto_codigo FK
+        integer cantidad
+    }
+
+    SOLICITUD {
+        bigint id PK
+        bigint usuario_id FK
+        string estado
+        string metodo_pago
+        string direccion_entrega
+        decimal total
+    }
+
+    USUARIO ||--o{ SELECCION_ITEM : guarda
+    PRODUCTO ||--o{ SELECCION_ITEM : contiene
+    USUARIO ||--o{ SOLICITUD : registra
 ```
 
 ## 7. Arquitectura y restricciones técnicas
@@ -314,8 +358,12 @@ erDiagram
   `http://localhost:8080`.
 - El JWT se conserva en `sessionStorage`: sobrevive a una recarga, pero no es
   una cookie `HttpOnly` y no persiste al cerrar la sesión del navegador.
-- La selección del usuario se conserva localmente en el navegador; no se
-  sincroniza entre dispositivos ni se asocia a una cuenta.
+- La selección de navegación se conserva localmente en el navegador. Al
+  guardarla, el frontend consulta `GET /api/seleccion` y agrega mediante
+  `POST /api/seleccion` solo los códigos que aún no están en la cuenta.
+  Para solicitar un pedido, el frontend envía las cantidades, dirección y
+  preferencia de pago a `POST /api/selecciones`. El backend registra una
+  solicitud pendiente; no procesa pagos ni confirma el despacho.
 - Para publicar frontend y backend en orígenes distintos se debe configurar
   CORS y HTTPS; ese despliegue no forma parte de la configuración local actual.
 
@@ -395,9 +443,14 @@ el control visual del frontend no es la única barrera de seguridad.
   administrador se rechaza.
 - **SC-006:** Al vencer o invalidarse el token, la sesión desaparece del
   frontend y se solicita autenticación nuevamente.
-- **SC-007:** La selección y el formulario informan inequívocamente que no se
-  procesó un pedido ni se envió una consulta.
-- **SC-008:** El catálogo inicial de 14 productos cumple el objetivo de carga
+- **SC-007:** Una solicitud aceptada muestra el identificador, estado y total
+  de la API; una solicitud rechazada conserva los productos seleccionados.
+- **SC-008:** La novedad del comercial muestra la vista previa en su tarjeta y
+  permite reproducir el archivo de video desde el detalle de la noticia.
+- **SC-009:** Al guardar la selección con JWT, la API recibe `POST
+  /api/seleccion` por cada producto que aún no exista en la selección de la
+  cuenta; los productos ya guardados no se duplican.
+- **SC-010:** El catálogo inicial de 14 productos cumple el objetivo de carga
   de menos de 3 segundos en el entorno local de evaluación.
 
 ## 9. Trazabilidad con la rúbrica compartida
@@ -428,5 +481,5 @@ incluidos en la rúbrica completa compartida. Los porcentajes suman 100 %.
 - **JWT:** token firmado que representa la sesión autenticada y sus permisos.
 - **RUN:** identificador chileno validado en el registro.
 - **Flyway:** herramienta que aplica migraciones versionadas de base de datos.
-- **Selección:** lista local de productos con precios referenciales; no es un
-  carrito de pago ni una orden de compra.
+- **Selección:** lista local que el cliente autenticado puede guardar en su
+  cuenta mediante `/api/seleccion`; no representa una orden de compra.

@@ -69,7 +69,9 @@ function PanelAdmin({
     [productos],
   )
 
-  if (!usuarioActual) return <Navigate to="/login" replace />
+  if (!usuarioActual) {
+    return <Navigate to="/login" replace state={{ from: '/admin' }} />
+  }
   if (usuarioActual.rol !== 'Administrador') {
     return (
       <section className="page-heading">

@@ -388,6 +388,19 @@ p {
 	font-size: 1.15rem;
 	max-width: 760px;
 	margin: 22px 0 30px;
+	white-space: pre-line;
+}
+
+.commercial-video-section {
+	max-width: 900px;
+	margin: 30px 0;
+}
+
+.commercial-video {
+	display: block;
+	width: 100%;
+	background: #24201d;
+	border-radius: 4px;
 }
 
 .gift-promotion {
@@ -447,6 +460,30 @@ p {
 .selection-list small,
 .empty-state {
 	color: #6d625b;
+}
+
+.selection-item-actions,
+.quantity-control {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.quantity-control span {
+	min-width: 24px;
+	text-align: center;
+	font-weight: 700;
+}
+
+.quantity-control .button {
+	min-width: 38px;
+	padding: 8px 12px;
+}
+
+.save-selection {
+	margin-top: 24px;
+	padding-top: 18px;
+	border-top: 1px solid #eadfd4;
 }
 
 .site-footer {
@@ -875,6 +912,11 @@ th {
 	.selection-list li {
 		align-items: flex-start;
 		flex-direction: column;
+	}
+
+	.selection-item-actions {
+		width: 100%;
+		justify-content: space-between;
 	}
 
 	.product-admin-fields {

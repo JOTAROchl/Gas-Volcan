@@ -35,7 +35,19 @@ function LoginPagina() {
     try {
       const response = await iniciarSesion({ email, password })
       guardarSesion(response)
-      navigate(response.usuario.rol === 'ADMINISTRADOR' ? '/admin' : '/')
+      const state: unknown = location.state
+      const redirectTo =
+        typeof state === 'object' &&
+        state !== null &&
+        'from' in state &&
+        typeof state.from === 'string' &&
+        state.from.startsWith('/') &&
+        !state.from.startsWith('//')
+          ? state.from
+          : '/'
+      navigate(
+        response.usuario.rol === 'ADMINISTRADOR' ? '/admin' : redirectTo,
+      )
     } catch (error) {
       setMensaje(
         error instanceof Error

@@ -9,6 +9,7 @@ import {
 
 function RegistroPagina() {
   const [region, setRegion] = useState('')
+  const [comuna, setComuna] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [correcto, setCorrecto] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -23,7 +24,6 @@ function RegistroPagina() {
     const nombre = String(data.get('name') ?? '').trim()
     const apellidos = String(data.get('lastname') ?? '').trim()
     const email = String(data.get('email') ?? '').trim()
-    const comuna = String(data.get('commune') ?? '')
     const direccion = String(data.get('address') ?? '').trim()
     const password = String(data.get('password') ?? '')
 
@@ -66,6 +66,7 @@ function RegistroPagina() {
       })
       form.reset()
       setRegion('')
+      setComuna('')
       setCorrecto(true)
       setMensaje('Cuenta creada correctamente. Ya puedes iniciar sesión.')
     } catch (error) {
@@ -90,7 +91,14 @@ function RegistroPagina() {
         <div className="form-row">
           <div>
             <label htmlFor="run">RUN *</label>
-            <input id="run" name="run" placeholder="12345678K" required />
+            <input
+              autoComplete="off"
+              id="run"
+              maxLength={12}
+              name="run"
+              placeholder="12.345.678-K"
+              required
+            />
           </div>
           <div>
             <label htmlFor="user-type">Tipo de usuario</label>
@@ -100,20 +108,40 @@ function RegistroPagina() {
         <div className="form-row">
           <div>
             <label htmlFor="name">Nombre *</label>
-            <input id="name" name="name" maxLength={300} required />
+            <input
+              autoComplete="given-name"
+              id="name"
+              name="name"
+              maxLength={300}
+              required
+            />
           </div>
           <div>
             <label htmlFor="lastname">Apellidos *</label>
-            <input id="lastname" name="lastname" maxLength={300} required />
+            <input
+              autoComplete="family-name"
+              id="lastname"
+              name="lastname"
+              maxLength={300}
+              required
+            />
           </div>
         </div>
         <label htmlFor="email">Correo electrónico *</label>
-        <input id="email" name="email" type="email" maxLength={100} required />
+        <input
+          autoComplete="email"
+          id="email"
+          name="email"
+          type="email"
+          maxLength={100}
+          required
+        />
         <label htmlFor="password">Contraseña *</label>
         <input
           id="password"
           name="password"
           type="password"
+          autoComplete="new-password"
           minLength={8}
           maxLength={72}
           required
@@ -122,9 +150,13 @@ function RegistroPagina() {
           <div>
             <label htmlFor="region">Región *</label>
             <select
+              autoComplete="address-level1"
               id="region"
               name="region"
-              onChange={(event) => setRegion(event.target.value)}
+              onChange={(event) => {
+                setRegion(event.target.value)
+                setComuna('')
+              }}
               required
               value={region}
             >
@@ -138,7 +170,14 @@ function RegistroPagina() {
           </div>
           <div>
             <label htmlFor="commune">Comuna *</label>
-            <select id="commune" name="commune" required>
+            <select
+              autoComplete="address-level2"
+              id="commune"
+              name="commune"
+              onChange={(event) => setComuna(event.target.value)}
+              required
+              value={comuna}
+            >
               <option value="">Selecciona una comuna</option>
               {(regionesComunas[region] ?? []).map((comuna) => (
                 <option key={comuna} value={comuna}>
@@ -149,7 +188,13 @@ function RegistroPagina() {
           </div>
         </div>
         <label htmlFor="address">Dirección *</label>
-        <input id="address" name="address" maxLength={300} required />
+        <input
+          autoComplete="street-address"
+          id="address"
+          name="address"
+          maxLength={300}
+          required
+        />
         <button className="button button-primary" disabled={enviando} type="submit">
           {enviando ? 'Enviando…' : 'Registrar usuario'}
         </button>

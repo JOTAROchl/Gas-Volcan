@@ -1,6 +1,19 @@
 body {
   margin: 0;
   padding: 0;
-  background-color: #dfceba;
+  background-color: #fff8ef;
+  color: #24201d;
   font-family: Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #ef8b32;
+  outline-offset: 3px;
 }

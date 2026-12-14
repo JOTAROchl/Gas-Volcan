@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { guardarSesion, renovarSesion } from '../../data/authService'
 import {
   AUTH_SESSION_CHANGED_EVENT,
   AUTH_SESSION_EXPIRED_EVENT,
@@ -16,6 +17,7 @@ function AuthSessionMonitor() {
 
   useEffect(() => {
     let timer: number | undefined
+    const refreshLeadTime = 60_000
 
     function cancelarTemporizador() {
       if (timer !== undefined) {
@@ -32,6 +34,25 @@ function AuthSessionMonitor() {
       })
     }
 
+    async function renovarToken() {
+      const tokenAnterior = obtenerAccessToken()
+      if (!tokenAnterior) return
+
+      try {
+        const sesionRenovada = await renovarSesion()
+        if (obtenerAccessToken() !== tokenAnterior) return
+        guardarSesion(sesionRenovada)
+      } catch {
+        const expiration = obtenerExpiracionAccessToken()
+        if (expiration === null || !obtenerAccessToken()) return
+
+        timer = window.setTimeout(
+          expirarAccessToken,
+          Math.max(0, expiration - Date.now()),
+        )
+      }
+    }
+
     function programarExpiracion() {
       cancelarTemporizador()
       if (!obtenerAccessToken()) return
@@ -43,12 +64,14 @@ function AuthSessionMonitor() {
       }
 
       const remaining = expiration - Date.now()
-      if (remaining <= 0) {
-        expirarAccessToken()
-        return
-      }
-
-      timer = window.setTimeout(expirarAccessToken, remaining)
+      const refreshDelay = Math.max(
+        0,
+        remaining - Math.min(refreshLeadTime, remaining / 2),
+      )
+      timer = window.setTimeout(
+        () => void renovarToken(),
+        refreshDelay,
+      )
     }
 
     window.addEventListener(AUTH_SESSION_CHANGED_EVENT, programarExpiracion)

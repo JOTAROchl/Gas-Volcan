@@ -29,8 +29,28 @@ function NovedadDetalle() {
         <h1>{novedad.titulo}</h1>
         <p>{novedad.resumen}</p>
       </section>
-      <img className="detail-image" src={novedad.imagen} alt="" />
+      <img
+        className="detail-image"
+        src={novedad.imagen}
+        alt={novedad.imagenAlt ?? ''}
+      />
       <p className="article-copy">{novedad.detalle}</p>
+      {novedad.video && (
+        <section className="commercial-video-section">
+          <h2>Ve el comercial</h2>
+          <video
+            aria-label={`Comercial: ${novedad.titulo}`}
+            className="commercial-video"
+            controls
+            preload="metadata"
+            poster={novedad.imagen}
+          >
+            <source src={novedad.video} type="video/mp4" />
+            Tu navegador no admite la reproducción de video.
+            <a href={novedad.video}>Abrir el comercial</a>
+          </video>
+        </section>
+      )}
       {novedad.regalos && (
         <section className="gift-promotion">
           <h2>Elige tu regalo</h2>

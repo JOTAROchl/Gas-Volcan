@@ -12,6 +12,61 @@ afterEach(() => {
 })
 
 describe('expiración de sesión', () => {
+  it('renueva el JWT antes de que venza y conserva el acceso', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          accessToken: 'jwt-renovado',
+          tokenType: 'Bearer',
+          expiresIn: 900,
+          usuario: {
+            id: 1,
+            run: '123456785',
+            nombre: 'Camila',
+            apellidos: 'Soto',
+            email: 'camila@ejemplo.cl',
+            rol: 'CLIENTE',
+            region: 'Región Metropolitana',
+            comuna: 'Santiago',
+            direccion: 'Av. Central 123',
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    guardarAccessToken('jwt-original', 120)
+
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <Routes>
+          <Route
+            path="/admin"
+            element={
+              <>
+                <AuthSessionMonitor />
+                <p>Panel administrador</p>
+              </>
+            }
+          />
+          <Route path="/login" element={<LoginPagina />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await act(async () => {
+      vi.advanceTimersByTime(60_000)
+    })
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/auth/refresh',
+      expect.objectContaining({ method: 'POST' }),
+    )
+    expect(sessionStorage.getItem('gasVolcanAccessToken')).toBe('jwt-renovado')
+    expect(screen.getByText('Panel administrador')).toBeInTheDocument()
+  })
+
   it('cierra la sesión y avisa al usuario cuando vence el JWT', async () => {
     vi.useFakeTimers()
     guardarAccessToken('jwt-de-prueba', 60)

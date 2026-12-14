@@ -7,8 +7,11 @@ export interface Novedad {
   id: number
   titulo: string
   imagen: string
+  imagenAlt?: string
   resumen: string
   detalle: string
+  etiqueta?: string
+  video?: string
   regalos?: Regalo[]
 }
 
@@ -42,6 +45,18 @@ const novedades: Novedad[] = [
       { nombre: 'Bolsa de tela', imagen: '/images/BolsaDeTelaMasLogo.jpg' },
       { nombre: 'Alcancía', imagen: '/images/AlcanciaMasLogo.jpg' },
     ],
+  },
+  {
+    id: 4,
+    titulo: 'Creamos un comercial para presentar Gas El Volcán',
+    imagen: '/images/previewComercialGEV.jpg',
+    imagenAlt: 'Comercial de Gas El Volcán en una cocina familiar',
+    resumen:
+      'Una pieza audiovisual para acercar la identidad del emprendimiento y dar a conocer sus productos.',
+    detalle:
+      'Creamos este comercial para presentar Gas El Volcán de una forma cercana y fácil de recordar. La pieza busca dar a conocer la identidad del emprendimiento y mostrar cómo sus productos se relacionan con necesidades cotidianas del hogar. También complementa la información del catálogo con un formato audiovisual breve, que permite comunicar el proyecto a clientes y a la comunidad. El comercial forma parte de la presentación institucional del emprendimiento; para consultar precios, disponibilidad o condiciones de entrega, revisa el catálogo o contáctanos directamente.',
+    etiqueta: 'Comercial institucional',
+    video: '/video/comercial%20gas%20el%20volc%C3%A1n.mp4',
   },
 ]
 

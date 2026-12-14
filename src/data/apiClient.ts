@@ -112,10 +112,16 @@ export async function apiRequest(
   }
 
   if (!response.ok) {
-    const detail =
+    const apiDetail =
       esObjeto(responseBody) && typeof responseBody.detail === 'string'
         ? responseBody.detail
-        : `La solicitud falló (HTTP ${response.status}).`
+        : null
+    if (response.status === 404 && apiDetail === null) {
+      throw new Error(
+        `La API no encontró la ruta ${method} ${API_BASE_URL}${path}. Comprueba que VITE_API_BASE_URL apunte al backend correcto e incluya /api.`,
+      )
+    }
+    const detail = apiDetail ?? `La solicitud falló (HTTP ${response.status}).`
     const validationErrors =
       esObjeto(responseBody) &&
       Array.isArray(responseBody.errores) &&

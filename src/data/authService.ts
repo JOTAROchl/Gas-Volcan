@@ -99,6 +99,14 @@ export function iniciarSesion(request: LoginRequest) {
   return postAuth('/auth/login', request)
 }
 
+export async function renovarSesion() {
+  const body = await apiRequest('/auth/refresh', {
+    method: 'POST',
+    authenticated: true,
+  })
+  return leerAuthResponse(body)
+}
+
 export function guardarSesion(response: AuthResponse) {
   const { usuario } = response
   setUsuarioActual({

@@ -37,15 +37,20 @@ En desarrollo, Vite reenvía las solicitudes `/api` a
 - Registro de clientes e inicio/cierre de sesión con JWT.
 - Panel de administración y CRUD de productos para cuentas administradoras.
 - Selección de productos conservada localmente en el navegador.
+- Guardado autenticado de productos en la selección de la cuenta mediante
+  `GET` y `POST /api/seleccion`.
+- Solicitud de pedido autenticada en `POST /api/selecciones`, con cantidades,
+  dirección de entrega, preferencia de pago y confirmación de estado. El
+  endpoint registra una solicitud; no procesa pagos ni confirma despachos.
+- Novedades informativas, incluida una noticia institucional con el comercial
+  embebido y reproducible desde su página de detalle.
+- Envío de consultas de contacto a la API.
 
-La selección y el formulario de reserva son referenciales: no se crean pedidos
-ni se procesan pagos. El formulario de contacto tampoco envía mensajes al
-servidor.
-
-El token se conserva en `sessionStorage` durante la sesión del navegador. La
-interfaz cierra la sesión cuando vence el token o una operación protegida recibe
-`401`. El registro público crea clientes; el alta de administradores se
-gestiona por separado en el backend.
+El token se conserva en `sessionStorage` durante la sesión del navegador y se
+renueva antes de vencer cuando la API está disponible. Si vence o una operación
+protegida recibe `401`, la interfaz solicita iniciar sesión otra vez. El
+registro público crea clientes; el alta de administradores se gestiona por
+separado en el backend.
 
 ## Validación
 

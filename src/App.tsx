@@ -107,6 +107,10 @@ function App() {
     setSeleccion((actual) => actual.filter((item) => item.codigo !== codigo))
   }
 
+  function limpiarSeleccion() {
+    setSeleccion([])
+  }
+
   async function crearProductoEnCatalogo(
     producto: NuevoProducto,
   ): Promise<Producto> {
@@ -197,7 +201,11 @@ function App() {
           <Route
             path="/seleccion"
             element={
-              <Seleccion seleccion={seleccion} quitarProducto={quitarProducto} />
+              <Seleccion
+                seleccion={seleccion}
+                quitarProducto={quitarProducto}
+                limpiarSeleccion={limpiarSeleccion}
+              />
             }
           />
           <Route

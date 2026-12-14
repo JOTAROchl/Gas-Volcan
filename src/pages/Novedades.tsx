@@ -12,9 +12,15 @@ function Novedades() {
       <section className="product-grid section-block" aria-label="Artículos">
         {novedades.map((novedad) => (
           <article className="news-card" key={novedad.id}>
-            <img src={novedad.imagen} alt="" loading="lazy" />
+            <img
+              src={novedad.imagen}
+              alt={novedad.imagenAlt ?? ''}
+              loading="lazy"
+            />
             <div className="card-body">
-              <p className="eyebrow">Consejos Gas El Volcán</p>
+              <p className="eyebrow">
+                {novedad.etiqueta ?? 'Consejos Gas El Volcán'}
+              </p>
               <h2>{novedad.titulo}</h2>
               <p>{novedad.resumen}</p>
               <Link className="text-link" to={`/novedades/${novedad.id}`}>
