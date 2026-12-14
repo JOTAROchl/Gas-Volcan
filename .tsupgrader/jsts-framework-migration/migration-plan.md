@@ -16,7 +16,7 @@ gate.
 | M5 | Run target validation independently | M4 | Replay the target eval plan in standalone mode; require build, lint, test, test-count and HTTP assertions; compare its persisted result with the preserved source result | Done |
 | M6 | Request cutover approval | M5 | Present exact commands and differences; do not remove Vitest or change the default `test` command until the user approves | Done: user approved |
 | M7 | Cut over and remove source runner | M6 | Make `npm test` and `npm run test:watch` execute Karma, remove Vitest-only config/setup/dependencies, then rerun the full target plan | Done |
-| M8 | Final report and branch handoff | M7 | Verify clean build/test/lint/runtime results and update `completion-report.md`; commit and push patch 7 | In progress |
+| M8 | Final report and branch handoff | M7 | Verify clean build/test/lint/runtime results and update `completion-report.md`; commit and push patch 7 | Done |
 
 ## Target design
 
