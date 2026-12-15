@@ -155,6 +155,11 @@ function Seleccion({
       <section className="page-heading">
         <p className="eyebrow">Mi selección</p>
         <h1>Revisa lo que necesitas.</h1>
+        <p className="text-secondary">
+          Este es tu carrito temporal, guardado en este navegador. Es distinto
+          de los productos guardados en tu cuenta; puedes administrarlos desde{' '}
+          <Link to="/cuenta">Mi cuenta</Link>.
+        </p>
       </section>
       {seleccion.length === 0 || (pedidoCorrecto && pedido) ? (
         <section className="form-card empty-state">

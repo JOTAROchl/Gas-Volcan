@@ -29,6 +29,7 @@ function EnlacesNavegacion() {
       <NavLink className="nav-link" to="/catalogo">Catálogo</NavLink>
       <NavLink className="nav-link" to="/novedades">Novedades</NavLink>
       <NavLink className="nav-link" to="/contacto">Contacto</NavLink>
+      <NavLink className="nav-link" to="/cuenta">Mi cuenta</NavLink>
       {usuarioActual?.rol === 'Administrador' && (
         <NavLink className="nav-link" to="/admin">
           Panel administrador

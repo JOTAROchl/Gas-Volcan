@@ -4,6 +4,7 @@ import Encabezado from './components/organisms/Encabezado'
 import AuthSessionMonitor from './components/organisms/AuthSessionMonitor'
 import PiePagina from './components/organisms/PiePagina'
 import Contacto from './pages/Contacto'
+import Cuenta from './pages/Cuenta'
 import DetalleProductos from './pages/DetalleProductos'
 import Inicio from './pages/Inicio'
 import LoginPagina from './pages/LoginPagina'
@@ -196,6 +197,7 @@ function App() {
           <Route path="/quienes-somos" element={<QuienesSomos />} />
           <Route path="/nosotros" element={<QuienesSomos />} />
           <Route path="/contacto" element={<Contacto />} />
+          <Route path="/cuenta" element={<Cuenta />} />
           <Route path="/login" element={<LoginPagina />} />
           <Route path="/registro" element={<RegistroPagina />} />
           <Route

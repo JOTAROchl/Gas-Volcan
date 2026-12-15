@@ -27,6 +27,18 @@ afterEach(() => {
 })
 
 describe('enlace del panel administrador', () => {
+  it('ofrece acceso a la página de cuenta', () => {
+    render(
+      <MemoryRouter>
+        <EnlacesNavegacion />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('link', { name: 'Mi cuenta' }).getAttribute('href'),
+    ).toBe('/cuenta')
+  })
+
   it('permite volver al panel y lo oculta al cerrar sesión', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>

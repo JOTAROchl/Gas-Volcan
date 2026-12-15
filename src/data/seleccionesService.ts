@@ -6,6 +6,16 @@ interface ItemSeleccionApi {
   cantidad: number
 }
 
+export interface ItemSeleccionGuardada {
+  codigoProducto: string
+  nombreProducto: string
+  categoria: string
+  unidad: string
+  cantidad: number
+  precioResidencial: number
+  precioComercial: number
+}
+
 export type MetodoPagoPreferido = 'EFECTIVO' | 'TRANSFERENCIA' | 'TARJETA'
 export type EstadoSolicitud =
   | 'PENDIENTE'
@@ -31,6 +41,11 @@ export interface SolicitudRegistrada {
   items: ItemSolicitudRegistrada[]
 }
 
+export interface SolicitudHistorial extends SolicitudRegistrada {
+  emailUsuario: string
+  actualizadoEn: string
+}
+
 export interface ResultadoGuardarSeleccion {
   agregados: number
   existentes: number
@@ -52,6 +67,32 @@ function esItemSeleccion(value: unknown): value is ItemSeleccionApi {
 
 function leerSeleccion(value: unknown): ItemSeleccionApi[] {
   if (!Array.isArray(value) || !value.every(esItemSeleccion)) {
+    throw new Error('La API devolvió una selección con formato inválido.')
+  }
+  return value
+}
+
+function esItemSeleccionGuardada(
+  value: unknown,
+): value is ItemSeleccionGuardada {
+  return (
+    esObjeto(value) &&
+    typeof value.codigoProducto === 'string' &&
+    typeof value.cantidad === 'number' &&
+    Number.isInteger(value.cantidad) &&
+    value.cantidad > 0 &&
+    typeof value.nombreProducto === 'string' &&
+    typeof value.categoria === 'string' &&
+    typeof value.unidad === 'string' &&
+    typeof value.precioResidencial === 'number' &&
+    Number.isFinite(value.precioResidencial) &&
+    typeof value.precioComercial === 'number' &&
+    Number.isFinite(value.precioComercial)
+  )
+}
+
+function leerSeleccionGuardada(value: unknown): ItemSeleccionGuardada[] {
+  if (!Array.isArray(value) || !value.every(esItemSeleccionGuardada)) {
     throw new Error('La API devolvió una selección con formato inválido.')
   }
   return value
@@ -91,7 +132,7 @@ function esItemSolicitudRegistrada(
   )
 }
 
-function leerSolicitudRegistrada(value: unknown): SolicitudRegistrada {
+function esSolicitudRegistrada(value: unknown): value is SolicitudRegistrada {
   if (
     !esObjeto(value) ||
     typeof value.id !== 'number' ||
@@ -106,6 +147,13 @@ function leerSolicitudRegistrada(value: unknown): SolicitudRegistrada {
     !Array.isArray(value.items) ||
     !value.items.every(esItemSolicitudRegistrada)
   ) {
+    return false
+  }
+  return true
+}
+
+function leerSolicitudRegistrada(value: unknown): SolicitudRegistrada {
+  if (!esSolicitudRegistrada(value)) {
     throw new Error('La API devolvió una respuesta de solicitud inválida.')
   }
   return {
@@ -119,6 +167,26 @@ function leerSolicitudRegistrada(value: unknown): SolicitudRegistrada {
   }
 }
 
+function esSolicitudHistorial(value: unknown): value is SolicitudHistorial {
+  return (
+    esObjeto(value) &&
+    esSolicitudRegistrada(value) &&
+    typeof value.emailUsuario === 'string' &&
+    typeof value.actualizadoEn === 'string'
+  )
+}
+
+function leerHistorialSolicitudes(value: unknown): SolicitudHistorial[] {
+  if (!Array.isArray(value) || !value.every(esSolicitudHistorial)) {
+    throw new Error('La API devolvió un historial de solicitudes inválido.')
+  }
+  return value.map((solicitud) => ({
+    ...leerSolicitudRegistrada(solicitud),
+    emailUsuario: solicitud.emailUsuario,
+    actualizadoEn: solicitud.actualizadoEn,
+  }))
+}
+
 function validarProductoAgregado(value: unknown, codigoProducto: string) {
   if (
     !esObjeto(value) ||
@@ -129,6 +197,41 @@ function validarProductoAgregado(value: unknown, codigoProducto: string) {
   ) {
     throw new Error('La API devolvió una respuesta de selección inválida.')
   }
+}
+
+export async function obtenerSeleccionGuardada(): Promise<
+  ItemSeleccionGuardada[]
+> {
+  return leerSeleccionGuardada(
+    await apiRequest('/seleccion', { authenticated: true }),
+  )
+}
+
+export async function eliminarProductoDeSeleccionGuardada(
+  codigoProducto: string,
+): Promise<void> {
+  if (codigoProducto.trim().length === 0) {
+    throw new Error('Indica el código del producto que quieres quitar.')
+  }
+  await apiRequest(`/seleccion/${encodeURIComponent(codigoProducto)}`, {
+    method: 'DELETE',
+    authenticated: true,
+  })
+}
+
+export async function vaciarSeleccionGuardada(): Promise<void> {
+  await apiRequest('/seleccion', {
+    method: 'DELETE',
+    authenticated: true,
+  })
+}
+
+export async function obtenerHistorialSolicitudes(): Promise<
+  SolicitudHistorial[]
+> {
+  return leerHistorialSolicitudes(
+    await apiRequest('/selecciones', { authenticated: true }),
+  )
 }
 
 export async function registrarSolicitud(
